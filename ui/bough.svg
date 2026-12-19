@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="4 4 40 40">
+  <title>Bough</title>
+  <style>
+    path { fill: #176744 }
+    @media (prefers-color-scheme: dark) {
+      path { fill: #b7f68c }
+    }
+  </style>
+  <path d="M10 8h7v13C18 12 24 8 36 8c0 10-5 15-16 17l9-12-12 8v8a13 13 0 0 1 10-5h11c0 11-6 16-17 16H10Z M17 36l14-8-14 3Z" fill-rule="evenodd"/>
+</svg>

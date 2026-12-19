@@ -1,0 +1,9 @@
+target/
+.DS_Store
+.env
+.env.*
+!.env.example
+.devnap/
+__pycache__/
+*.pyc
+bench/native-results.jsonl

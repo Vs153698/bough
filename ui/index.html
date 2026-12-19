@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="devnap" content="__TOKEN__" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Bough · Service library</title>
+    <link rel="icon" type="image/svg+xml" href="/bough.svg" />
+    <link rel="stylesheet" href="/style.css" />
+    <script src="/app.js" defer></script>
+    <script src="/tools.js" defer></script>
+    <script src="/usage.js" defer></script>
+  </head>
+  <body>
+    <aside>
+      <div class="brand">
+        <img src="/bough.svg" width="36" height="36" alt="" />Bough
+      </div>
+      <p class="label">Workspace</p>
+      <nav aria-label="Workspace"></nav>
+      <div id="storage"></div>
+      <div class="machine">
+        <span id="chip"></span>
+        <div><b>This computer</b><small id="arch">Local machine</small></div>
+      </div>
+    </aside>
+    <main>
+      <header>
+        <span class="crumb">Workspace</span><span class="slash">/</span
+        ><span id="crumb"></span><span class="spacer"></span
+        ><span id="online"><i></i> Local session</span
+        ><button id="refresh" aria-label="Refresh" title="Refresh"></button>
+      </header>
+      <section>
+        <div class="title">
+          <div>
+            <h1>Service library</h1>
+            <p id="lead"></p>
+          </div>
+          <button id="primary" disabled class="primary"></button>
+        </div>
+        <div id="tools" hidden>
+          <div class="search">
+            <label for="search" aria-label="Search services"></label
+            ><input
+              id="search"
+              type="search"
+              autocomplete="off"
+              placeholder="Search services…"
+              aria-label="Search services"
+            /><kbd>/</kbd>
+          </div>
+          <div id="filters"></div>
+        </div>
+        <div id="content" aria-live="polite" aria-busy="true">
+          <div class="panel skeleton" aria-hidden="true">
+            <i></i><i></i><i></i>
+          </div>
+        </div>
+      </section>
+    </main>
+    <dialog aria-labelledby="dialogTitle">
+      <form id="form">
+        <div class="title">
+          <h2 id="dialogTitle"></h2>
+          <button
+            type="button"
+            id="close"
+            title="Close"
+            aria-label="Close"
+          ></button>
+        </div>
+        <div id="fields"></div>
+        <p id="err" role="alert"></p>
+        <footer>
+          <button type="button" id="cancel">Cancel</button
+          ><button class="primary" id="submit">Continue</button>
+        </footer>
+      </form>
+    </dialog>
+    <div id="notice" role="status" hidden></div>
+  </body>
+</html>
