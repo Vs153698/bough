@@ -1,0 +1,42 @@
+name: Release binaries
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  build:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: ubuntu-22.04
+            name: linux-x86_64
+          - os: ubuntu-24.04-arm
+            name: linux-arm64
+          - os: windows-2022
+            name: windows-x86_64
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - run: cargo build --locked --release
+      - name: Verify and package
+        shell: bash
+        run: |
+          set -eu
+          version=$(awk -F '"' '/^version = / {print $2;exit}' Cargo.toml)
+          test "$(target/release/bough --version | tr -d '\r')" = "bough $version"
+          target/release/bough --help
+          mkdir pkg
+          cp LICENSE pkg/
+          if [ "$RUNNER_OS" = Windows ]; then
+            cp target/release/bough.exe pkg/
+            powershell.exe -NoProfile -Command "Compress-Archive -Path pkg/* -DestinationPath bough-$version-${{ matrix.name }}.zip"
+          else
+            cp target/release/bough pkg/
+            tar czf "bough-$version-${{ matrix.name }}.tar.gz" -C pkg bough LICENSE
+          fi
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ${{ matrix.name }}
+          path: bough-*-${{ matrix.name }}.*
+          if-no-files-found: error

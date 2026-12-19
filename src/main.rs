@@ -18,6 +18,8 @@ mod windows;
 fn main() -> anyhow::Result<()> {
     let mut args = std::env::args().skip(1);
     match args.next().as_deref() {
+        Some("--version" | "-V") => println!("bough {}", env!("CARGO_PKG_VERSION")),
+        Some("--help" | "-h") => println!("bough ui | disk | --version\nService commands require Bough in WSL."),
         Some("ui") | None => {
             web::serve(args.collect())?;
         }
