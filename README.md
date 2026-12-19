@@ -2,55 +2,107 @@
 
 # Bough
 
-**Local development environments for small laptops and parallel coding agents.**
+**One Grove per project. Different service versions, running side by side.**
 
-Run two branches of the same app with separate databases, ports and working directories. Bough uses installed native tools where possible, so a PostgreSQL or Redis session on macOS can run without a Linux VM. When a project needs Linux images, a shared Colima profile runs them in a named environment called a **Grove**.
+Your storefront depends on PostgreSQL 16. Your analytics app needs PostgreSQL 17. With Bough, each project keeps its own `grove.yaml`, service network, ports and persistent volumes. Run both at once, then stop either project independently. Each project can live in a different repository.
 
-Bough is an early-stage Rust CLI and local dashboard for trusted development projects. Keep your production deployment workflow. Docker API compatibility and arbitrary Compose features are outside the scope of the native runtime.
+| Project | Grove | Service | Connect locally | Persistent volume |
+| --- | --- | --- | --- | --- |
+| [Storefront](examples/storefront/grove.yaml) | `storefront` | PostgreSQL 16 | `127.0.0.1:5416` | `storefront_pgdata` |
+| [Analytics](examples/analytics/grove.yaml) | `analytics` | PostgreSQL 17 | `127.0.0.1:5417` | `analytics_pgdata` |
 
-[Setup guide](GUIDE.md) · [Agent workspaces](GUIDE.md#agent-workspaces) · [Grove configuration](GUIDE.md#project-setup) · [Benchmark methodology](bench/README.md)
+Bough is a Rust CLI and local dashboard for trusted development projects. Choose Linux images in Groves for per-project versions. For lightweight sessions, use installed native databases without starting a Linux VM. Git worktrees and coding agents are optional. Keep your production deployment workflow.
 
-## Install on macOS
+[Install](#install) · [Run two projects](#run-two-projects) · [Full guide](GUIDE.md) · [Benchmarks](bench/README.md)
 
-With [Homebrew](https://brew.sh/) installed, run this single command on Apple silicon or Intel Macs running macOS 12 or later.
+## Install
+
+All installers use prebuilt binaries with the dashboard included. No Rust toolchain is required. Choose the command for your platform or [download a release](https://github.com/Vs153698/bough/releases/latest) and verify its SHA-256 checksum.
+
+### macOS · Apple silicon and Intel
 
 ```sh
 brew install vs153698/tap/bough
 ```
 
-The [Bough tap](https://github.com/Vs153698/homebrew-tap) installs a prebuilt universal binary with the dashboard included. You don't need Rust, Cargo or a separate frontend build. Homebrew may ask you to confirm trust in the formula.
+The [Homebrew tap](https://github.com/Vs153698/homebrew-tap) supports macOS 12 and later. Run `brew upgrade vs153698/tap/bough` to update. Homebrew may prompt for trust. If you installed manually before, check `which -a bough` for older copies.
 
-Launch the dashboard with `bough ui`, then open [127.0.0.1:7411](http://127.0.0.1:7411/) if your browser doesn't open automatically. Use `bough --version` to check the installed version.
-
-```sh
-brew upgrade vs153698/tap/bough
-```
-
-PostgreSQL, Redis, agent CLIs and the Linux VM are optional and installed separately. No VM starts during installation. If you previously installed Bough manually, use `which -a bough` to check for an older executable earlier on your PATH.
-
-## Build from source (optional)
-
-Start with Git and Rust 1.89 or newer. These commands target macOS.
+### Linux · x86_64 and ARM64
 
 ```sh
-git clone https://github.com/Vs153698/bough.git
-cd bough
-cargo build --locked --release
-./target/release/bough ui
+curl -fsSL https://raw.githubusercontent.com/Vs153698/bough/main/install.sh | sh
 ```
 
-Open [the dashboard](http://127.0.0.1:7411/) if your browser doesn't open automatically. The dashboard runs locally. Closing the tab leaves the server running. Use **Runtime → Quit dashboard** to shut it down.
+The [Unix installer](install.sh) uses curl, tar and a SHA-256 utility. It writes to `~/.local/bin`. Add that directory to PATH if needed. Linux binaries target glibc. The installer also works on macOS without Homebrew.
 
-To use the CLI from other projects, install your build on your PATH.
+### Windows · x64 PowerShell
+
+```powershell
+irm https://raw.githubusercontent.com/Vs153698/bough/main/install.ps1 | iex
+```
+
+The [PowerShell installer](install.ps1) adds Bough to your user PATH. The dashboard and storage scanner run on Windows. **Running services requires WSL** with the Linux Bough binary in the default distribution. Run the Linux install command inside WSL and check `wsl.exe --exec bough --version` in PowerShell. If WSL cannot find it, install the binary in a directory on the WSL noninteractive PATH, such as `/usr/local/bin`. Use Linux project paths inside WSL.
+
+### Open the dashboard
 
 ```sh
-mkdir -p "$HOME/.local/bin"
-install -m 755 target/release/bough "$HOME/.local/bin/bough"
-export PATH="$HOME/.local/bin:$PATH"
-bough --help
+bough --version
+bough ui
 ```
 
-Add the export to your shell profile to keep it across terminals. The dashboard assets are embedded in the binary. No Node.js package manager or frontend build is required.
+Open [127.0.0.1:7411](http://127.0.0.1:7411/) to manage your Groves. Installing Bough does not install database servers, coding agents, Colima or WSL. The [installer tests](https://github.com/Vs153698/bough/actions/workflows/install-test.yml) check installation and CLI startup on each platform.
+
+## Run two projects
+
+For image-based Groves, set up Colima on macOS or containerd and nerdctl on Linux or WSL. On macOS, run `bough vm start balanced` once to initialize the shared VM. This can download a VM and images.
+
+Save each example as `grove.yaml` in its own project. In each folder, set `LOCAL_DB_PASSWORD` to a different local password in an untracked `.env` file. Bough resolves the variable from the file next to the manifest.
+
+**Storefront** · `storefront/grove.yaml`
+
+```yaml
+name: storefront
+services:
+  db:
+    image: postgres:16-alpine
+    memory: 256
+    ports: ["5416:5432"]
+    volume: pgdata:/var/lib/postgresql/data
+    environment:
+      POSTGRES_PASSWORD: "${LOCAL_DB_PASSWORD}"
+```
+
+**Analytics** · `analytics/grove.yaml`
+
+```yaml
+name: analytics
+services:
+  db:
+    image: postgres:17-alpine
+    memory: 256
+    ports: ["5417:5432"]
+    volume: pgdata:/var/lib/postgresql/data
+    environment:
+      POSTGRES_PASSWORD: "${LOCAL_DB_PASSWORD}"
+```
+
+From the parent folder, run the following commands in a macOS, Linux or WSL shell.
+
+```sh
+bough check storefront/grove.yaml
+bough check analytics/grove.yaml
+bough up storefront/grove.yaml
+bough up analytics/grove.yaml
+```
+
+Point each app at its own localhost port. Both services can use the internal port 5432. Give each Grove a unique name across your machine and each published port a distinct number.
+
+```sh
+bough grove storefront stop
+bough grove storefront start
+```
+
+Analytics stays running during both commands. Data persists across stops. To upgrade a database major version, use a new volume and a verified migration. Changing an existing image tag does not migrate its data.
 
 ## Try a native session
 
@@ -85,18 +137,9 @@ BOUGH_VM=off bough agent frontend --redis -- claude
 
 Each agent gets a worktree, branch, suggested application port and private service data. Run `bough list` to locate worktrees. New worktrees start from committed files. Bough never merges or prunes your edits automatically.
 
-## Linux images and Groves
+## VM profiles
 
-Install Colima separately if you need Linux images on macOS. Check available memory before starting a VM. The following example can download a VM and images.
-
-```sh
-bough vm start balanced
-bough init           # only if grove.yaml does not exist
-bough check          # review the generated file and port mappings
-bough up
-```
-
-A Grove groups services on a project network. The starter and [configuration guide](GUIDE.md#project-setup) describe the supported YAML fields. The Linux VM is shared across projects. Stop it with `bough vm stop` only after checking that all projects and jobs are finished.
+On macOS, use one shared VM across Groves. Choose a profile when starting a stopped VM. Stop it only when all projects have finished.
 
 | Mode | When to use it |
 | --- | --- |
@@ -124,7 +167,16 @@ See the [native benchmark](bench/README.md) for a reproducible two-worker test a
 
 ## Development
 
-macOS on Apple silicon is the primary tested platform. Linux and Windows builds have been compile-checked. Linux image support requires containerd and nerdctl. Windows service management requires the Linux Bough binary inside WSL.
+Build from source with Git and Rust 1.89 or newer.
+
+```sh
+git clone https://github.com/Vs153698/bough.git
+cd bough
+cargo build --locked --release
+./target/release/bough ui
+```
+
+macOS on Apple silicon is the primary tested platform. Linux and Windows installers have passed CLI smoke tests. Linux image support requires containerd and nerdctl. Windows service management requires the Linux Bough binary inside WSL.
 
 ```sh
 cargo test --locked

@@ -1,0 +1,9 @@
+name: analytics
+services:
+  db:
+    image: postgres:17-alpine
+    memory: 256
+    ports: ["5417:5432"]
+    volume: pgdata:/var/lib/postgresql/data
+    environment:
+      POSTGRES_PASSWORD: "${LOCAL_DB_PASSWORD}"

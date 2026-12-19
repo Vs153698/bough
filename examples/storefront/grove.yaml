@@ -1,0 +1,9 @@
+name: storefront
+services:
+  db:
+    image: postgres:16-alpine
+    memory: 256
+    ports: ["5416:5432"]
+    volume: pgdata:/var/lib/postgresql/data
+    environment:
+      POSTGRES_PASSWORD: "${LOCAL_DB_PASSWORD}"
