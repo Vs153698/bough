@@ -63,6 +63,10 @@ fn run() -> Result<i32> {
     let action = args.next();
     let local = action.as_deref() == Some("exec");
     match action.as_deref() {
+        Some("--version" | "-V") => {
+            println!("bough {}", env!("CARGO_PKG_VERSION"));
+            return Ok(0);
+        }
         None | Some("--help" | "-h") => {
             println!("{HELP}");
             return Ok(0);

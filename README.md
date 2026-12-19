@@ -10,7 +10,25 @@ Bough is an early-stage Rust CLI and local dashboard for trusted development pro
 
 [Setup guide](GUIDE.md) · [Agent workspaces](GUIDE.md#agent-workspaces) · [Grove configuration](GUIDE.md#project-setup) · [Benchmark methodology](bench/README.md)
 
-## Build and run
+## Install on macOS
+
+With [Homebrew](https://brew.sh/) installed, run this single command on Apple silicon or Intel Macs running macOS 12 or later.
+
+```sh
+brew install vs153698/tap/bough
+```
+
+The [Bough tap](https://github.com/Vs153698/homebrew-tap) installs a prebuilt universal binary with the dashboard included. You don't need Rust, Cargo or a separate frontend build. Homebrew may ask you to confirm trust in the formula.
+
+Launch the dashboard with `bough ui`, then open [127.0.0.1:7411](http://127.0.0.1:7411/) if your browser doesn't open automatically. Use `bough --version` to check the installed version.
+
+```sh
+brew upgrade vs153698/tap/bough
+```
+
+PostgreSQL, Redis, agent CLIs and the Linux VM are optional and installed separately. No VM starts during installation. If you previously installed Bough manually, use `which -a bough` to check for an older executable earlier on your PATH.
+
+## Build from source (optional)
 
 Start with Git and Rust 1.89 or newer. These commands target macOS.
 
@@ -118,3 +136,8 @@ python3 -B -m unittest discover -s tests -v
 The integration suite uses temporary repositories. Some tests need installed native database tools. Docker and Colima tests require explicit opt-in. See the [test guide](GUIDE.md#dashboard-test-coverage).
 
 Service marks use [Simple Icons v14](https://github.com/simple-icons/simple-icons/tree/14.0.0) paths. Brand names and marks belong to their respective owners.
+
+
+## License
+
+Bough is released under the [MIT License](LICENSE). Third-party components and service marks retain their respective terms.
